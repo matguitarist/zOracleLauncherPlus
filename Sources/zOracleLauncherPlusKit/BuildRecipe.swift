@@ -124,6 +124,12 @@ public struct BuildRecipe: Equatable, Sendable {
             commit: "1a11a309cdc9e01aa58447bdaf43b291efa346db",
             path: "gbrecomp"
         ),
+        Source(
+            name: "Dear ImGui",
+            repository: URL(string: "https://github.com/ocornut/imgui")!,
+            commit: "ba84d2d37253c89b17b2cb7b357e130093b79ef5",
+            path: "gbrecomp/runtime/third_party/imgui"
+        ),
     ]
 
     public static let currentVersion = "2026.12.04"

@@ -59,6 +59,7 @@ struct KitTests {
         #expect(cmake.contains("BUILD_RPATH \"@executable_path\""))
         #expect(BuildRecipe.ages.librariesKey == BuildRecipe.seasons.librariesKey)
         #expect(BuildRecipe.ages.librariesKey.count == 12)
+        #expect(BuildRecipe.sharedSources.contains { $0.path == "gbrecomp/runtime/third_party/imgui" && $0.commit.count == 40 })
     }
 
     @Test("GameBuilder checks dynamic links and parses Ninja progress")
