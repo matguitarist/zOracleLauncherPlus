@@ -121,10 +121,16 @@ public struct GameBuilder: Sendable {
             }
         }
         try fm.createDirectory(at: gameSource, withIntermediateDirectories: true)
+        // gbrecomp derives its output prefix from the ROM filename stem, so pass a temporary symlink
+        // named `<executable>.gbc` (never copying the ROM) and remove it immediately after.
+        let romLink = work.appending(path: "\(recipe.executable).gbc")
+        try? fm.removeItem(at: romLink)
+        try fm.createSymbolicLink(at: romLink, withDestinationURL: rom)
+        defer { try? fm.removeItem(at: romLink) }
         progress.line("Recompiling \(recipe.game.name) from your ROM…")
         let gen = try await Shell.run(
             gbrecomp.path,
-            [rom.path, "-o", gameSource.path, "--prefix", recipe.executable],
+            Self.gbrecompArguments(romLink: romLink, outputDir: gameSource),
             options: Shell.Options(directory: source, environment: env, stdout: .capture, stderr: .merged, timeout: .seconds(300), cancel: cancel, onLine: progress.line)
         )
         if gen.cancelled { throw CancellationError() }
@@ -206,6 +212,10 @@ public struct GameBuilder: Sendable {
             bad.append(path)
         }
         return bad
+    }
+
+    public static func gbrecompArguments(romLink: URL, outputDir: URL) -> [String] {
+        [romLink.path, "-o", outputDir.path]
     }
 
     public static func parseNinjaProgress(_ line: String) -> (Int, Int)? {

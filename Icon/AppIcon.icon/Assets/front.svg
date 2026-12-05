@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Triforce: three equilateral glass triangles with a clean gap between them. -->
+  <polygon points="512,216 364,472 660,472" fill="#FFFFFF"/>
+  <polygon points="354,494 206,750 502,750" fill="#FFFFFF"/>
+  <polygon points="670,494 522,750 818,750" fill="#FFFFFF"/>
+</svg>

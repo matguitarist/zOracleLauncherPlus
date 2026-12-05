@@ -73,6 +73,10 @@ struct KitTests {
         #expect(GameBuilder.disallowedLinks(in: otool) == ["/opt/homebrew/opt/sdl2/lib/libSDL2-2.0.0.dylib"])
         #expect(GameBuilder.parseNinjaProgress("[12/34] Building C object foo.c.o") ?? (0, 0) == (12, 34))
         #expect(GameBuilder.parseNinjaProgress("Linking C executable oracle_of_ages") == nil)
+        let args = GameBuilder.gbrecompArguments(romLink: URL(fileURLWithPath: "/tmp/oracle_of_ages.gbc"),
+                                                 outputDir: URL(fileURLWithPath: "/tmp/ages"))
+        #expect(args == ["/tmp/oracle_of_ages.gbc", "-o", "/tmp/ages"])
+        #expect(!args.contains("--prefix"))
     }
 
     @Test("GBBindings round-trips bindings.cfg and detects key conflicts")
