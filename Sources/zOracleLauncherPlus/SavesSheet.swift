@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import SwiftUI
 import UniformTypeIdentifiers
 import zOracleLauncherPlusKit
