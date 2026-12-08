@@ -149,11 +149,11 @@ struct KitTests {
         let target = savesDir.appending(path: Game.seasons.saveFileName)
         try SaveImport.install(bytes, as: target)
 
-        let zip = try await SaveBackup.backup(saves: savesDir, into: backupsDir, profileName: "Oracle of Seasons")
-        #expect(SaveBackup.list(in: backupsDir).count == 1)
+        let zip = try await SaveBackup(.oracle).backup(saves: savesDir, into: backupsDir, profileName: "Oracle of Seasons")
+        #expect(SaveBackup(.oracle).list(in: backupsDir).count == 1)
 
         try Data(repeating: 0x00, count: SaveImport.size).write(to: target)
-        try await SaveBackup.restore(zip, into: savesDir)
+        try await SaveBackup(.oracle).restore(zip, into: savesDir)
         #expect((try? Data(contentsOf: target))?.first == 0xAB)
     }
 

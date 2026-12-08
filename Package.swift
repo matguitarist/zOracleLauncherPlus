@@ -5,6 +5,8 @@ let package = Package(
     name: "zOracleLauncherPlus",
     platforms: [.macOS(.v26)],
     dependencies: [
+        // Profile names and files, save backups, shared by my game launchers.
+        .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.1.1"),
         // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
         .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.1.0"),
         // The Log page's viewer, shared by my Mac apps.
@@ -26,7 +28,7 @@ let package = Package(
         // Rules and data logic with no SwiftUI, so tests run without the app.
         .target(
             name: "zOracleLauncherPlusKit",
-            dependencies: [
+            dependencies: [.product(name: "LauncherKit", package: "LauncherKit"), 
                 .product(name: "LogKit", package: "LogKit"),
                 .product(name: "ProcessKit", package: "ProcessKit"),
                 .product(name: "ArchiveKit", package: "ArchiveKit"),

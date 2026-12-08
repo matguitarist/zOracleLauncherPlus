@@ -34,7 +34,7 @@ extension AppModel {
         let from = profile.folder
         let to = DataFolder.profiles.appending(path: uuid.uuidString, directoryHint: .isDirectory)
         let failure = await Task.detached(priority: .userInitiated) { () -> String? in
-            do { try ProfileFiles.duplicate(from, to: to); return nil } catch { return error.localizedDescription }
+            do { try ProfileFiles(.oracle).duplicate(from, to: to); return nil } catch { return error.localizedDescription }
         }.value
         if let failure {
             log.post(.error, "Unable to duplicate \(profile.name): \(failure)", source: "Profiles")
@@ -63,11 +63,11 @@ extension AppModel {
         let fm = FileManager.default
         profileMessage = nil
         let name = profile.name
-        if keepSaves, ProfileFiles.hasSaves(game: profile.gameFolder) {
+        if keepSaves, ProfileFiles(.oracle).hasSaves(game: profile.gameFolder) {
             let kept = DataFolder.keptSaves.appending(path: ProfileName.dated(name, date: .now), directoryHint: .isDirectory)
             do {
                 try? fm.removeItem(at: kept)
-                try ProfileFiles.keepSaves(game: profile.gameFolder, in: kept)
+                try ProfileFiles(.oracle).keepSaves(game: profile.gameFolder, in: kept)
                 let backups = DataFolder.backups(for: profile.uuid)
                 if fm.fileExists(atPath: backups.path) { try? fm.moveItem(at: backups, to: kept.appending(path: "Backups", directoryHint: .isDirectory)) }
                 profileMessage = .kept(name: name, folder: kept)

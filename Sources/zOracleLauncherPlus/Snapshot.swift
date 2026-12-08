@@ -69,18 +69,18 @@ enum Snapshot {
             }
 
             if run.wants("saves"), let profile = model.currentProfile {
-                let saves = SaveBackup.saves(game: profile.gameFolder)
+                let saves = SaveLayout.oracle.saves(game: profile.gameFolder)
                 try? FileManager.default.createDirectory(at: saves, withIntermediateDirectories: true)
                 try? Data(repeating: 1, count: SaveImport.size).write(to: saves.appending(path: Game.ages.saveFileName))
                 let folder = DataFolder.backups(for: profile.uuid)
-                if SaveBackup.list(in: folder).isEmpty {
+                if SaveBackup(.oracle).list(in: folder).isEmpty {
                     let date = Date.now.addingTimeInterval(-86400)
-                    _ = try? await SaveBackup.backup(saves: saves, into: folder, profileName: profile.name, label: String(localized: "before restore"), date: date)
-                    _ = try? await SaveBackup.backup(saves: saves, into: folder, profileName: profile.name)
+                    _ = try? await SaveBackup(.oracle).backup(saves: saves, into: folder, profileName: profile.name, label: String(localized: "before restore"), date: date)
+                    _ = try? await SaveBackup(.oracle).backup(saves: saves, into: folder, profileName: profile.name)
                 }
                 model.sidebar = .ages
                 model.backupsFor = profile
-                model.backupMessage = String(localized: "Backed up as \(SaveBackup.list(in: folder).first?.name ?? "").")
+                model.backupMessage = String(localized: "Backed up as \(SaveBackup(.oracle).list(in: folder).first?.name ?? "").")
                 await run.forEachAppearance { look in
                     await run.pause(.seconds(1.2))
                     await run.capture("saves", look, window: sheet())

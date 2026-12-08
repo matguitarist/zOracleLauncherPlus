@@ -156,7 +156,7 @@ extension SelfTest {
             let ok = await model.importSave(profile, from: save)
             check("importing backs up the old save, then replaces it", ok
                   && (try? Data(contentsOf: profile.saveFile)) == Data(repeating: 3, count: SaveImport.size)
-                  && SaveBackup.list(in: DataFolder.backups(for: profile.uuid)).contains { $0.name.contains(String(localized: "before import")) },
+                  && SaveBackup(.oracle).list(in: DataFolder.backups(for: profile.uuid)).contains { $0.name.contains(String(localized: "before import")) },
                   model.backupError ?? "")
         }
         try? fm.removeItem(at: profile.folder)
@@ -200,7 +200,7 @@ extension SelfTest {
         let profile = Profile(name: "Backed", gameVersion: BuildRecipe.currentVersion, game: .ages)
         model.context.insert(profile)
         try? model.context.save()
-        let saves = SaveBackup.saves(game: profile.gameFolder)
+        let saves = SaveLayout.oracle.saves(game: profile.gameFolder)
         try? fm.createDirectory(at: saves, withIntermediateDirectories: true)
         let backups = DataFolder.backups(for: profile.uuid)
         let none = await model.backUpSaves(profile)
