@@ -1,5 +1,17 @@
 # Fix Log
 
+## 2026-12-10 A reinstall that fails leaves half a profile
+
+Symptom: when reinstalling a game into an existing profile failed (a file in it that couldn't be deleted), the
+profile lost most of its files, saves included, and the install still reported "copy failed".
+Cause: `ProfileBuilder.install` removed the old profile and then moved the new one in; `removeItem` deletes what it
+can before it stops at the first file it can't, so the old profile was half gone before the move was even tried.
+Fix: the new profile is swapped in with `FileManager.replaceItemAt`, keeping the old one as "<name>.old" until the
+swap is done, then deleting it as far as it can (the same fix as SM Launcher Plus a8c5b2d). Checked in
+`KitTests.aReplaceThatFailsKeepsTheOldProfile`.
+Rule: replace a folder by swapping it in one step (`replaceItemAt`), never by removing it first; and when you pass
+a backup name, the URL `replaceItemAt` returns is the new item, not the backup.
+
 ## 2026-12-04 — `gbrecomp` failed with `Unknown option: --prefix`
 
 - **Cause**: `GameBuilder` passed `--prefix <executable>` to `gbrecomp`, which does not accept `--prefix` — `gbrecomp` derives `output_prefix` from `sanitize_prefix(fs::path(rom_path).stem().string())`.

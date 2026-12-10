@@ -129,6 +129,44 @@ struct KitTests {
         #expect(GBBindings.read(game: gameDir).volume == 60)
     }
 
+    /// Reinstalling over a profile must never leave it half-deleted: either the new game is in place, or the
+    /// old profile is whole. A folder that can't be deleted made removeItem stop halfway, after the saves had gone.
+    @Test("A reinstall that fails keeps the old profile and its saves")
+    func aReplaceThatFailsKeepsTheOldProfile() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "zOracleReplace-\(UUID())", directoryHint: .isDirectory)
+        let profile = root.appending(path: "Profiles/ABC", directoryHint: .isDirectory)
+        let locked = profile.appending(path: "zz-locked", directoryHint: .isDirectory)
+        defer {
+            for path in [locked.path, root.appending(path: "Profiles/ABC.old/zz-locked").path] {
+                try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
+            }
+            try? fm.removeItem(at: root)
+        }
+        let build = root.appending(path: "build", directoryHint: .isDirectory)
+        try fm.createDirectory(at: build, withIntermediateDirectories: true)
+        let bin = build.appending(path: "oracle_of_ages")
+        try Data("#!/bin/sh\nexit 0\n".utf8).write(to: bin)
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path)
+
+        let save = profile.appending(path: "game/saves/\(Game.ages.saveFileName)")
+        try fm.createDirectory(at: save.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(repeating: 0x42, count: SaveImport.size).write(to: save)
+        try fm.createDirectory(at: locked, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: locked.appending(path: "file"))
+        for n in 0..<40 { try Data("\(n)".utf8).write(to: profile.appending(path: "log-\(n).txt")) }
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: locked.path)
+
+        let installed = try? ProfileBuilder.install(build: build, executable: "oracle_of_ages", profile: profile,
+                                                    info: ProfileBuilder.Info(game: .ages, version: "2", romSHA1: Game.ages.sha1))
+        let isNew = ProfileBuilder.Info.read(from: profile)?.version == "2"
+            && fm.isExecutableFile(atPath: profile.appending(path: "game/oracle_of_ages").path)
+        let isOld = fm.fileExists(atPath: save.path) && ProfileBuilder.Info.read(from: profile) == nil
+            && (0..<40).allSatisfy { fm.fileExists(atPath: profile.appending(path: "log-\($0).txt").path) }
+        #expect(installed == nil ? isOld : isNew, "half a profile: new \(isNew), old \(isOld)")
+        #expect(!fm.fileExists(atPath: root.appending(path: "Profiles/ABC.partial").path))
+    }
+
     @Test("SaveImport validates 32 KiB saves and SaveBackup round-trips zips")
     func savesAndBackups() async throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "zOracleSaves-\(UUID())", directoryHint: .isDirectory)
