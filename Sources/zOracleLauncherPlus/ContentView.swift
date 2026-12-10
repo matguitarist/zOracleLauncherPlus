@@ -1,3 +1,4 @@
+import AchievementsKitUI
 import AppKit
 import AppShellUpdates
 import AppTestKit
@@ -54,6 +55,8 @@ struct ContentView: View {
             SeedData.addIfRequested(model: model)
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
+            // A token the site no longer accepts signs out now rather than at the first game page.
+            await model.achievements.store.checkSignIn()
         }
     }
 }
@@ -194,7 +197,8 @@ struct ProfileSummary: View {
                 Text(PlayStats.summary(lastPlayed: profile.lastPlayedAt, playTime: profile.playTime))
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                AchievementsRow(game: profile.game)
+                AchievementsSummaryRow(library: model.achievements, key: profile.game,
+                                       words: AchievementsLibrary<Game>.words(profile.game), appearance: AchievementsLibrary<Game>.appearance)
                 if let failure = model.lastGameFailure, failure.profile == profile.uuid, !model.isPlaying {
                     FailureBanner(failure: failure)
                 }
@@ -227,9 +231,7 @@ struct ProfileSummary: View {
         .sheet(item: $model.logSheet) { item in
             GameLogSheet(log: item.log, profileName: item.profileName, parser: GameReport.parser)
         }
-        .sheet(item: Bindable(model.achievements).shown) { game in
-            AchievementsSheet(game: game)
-        }
+        .achievementsSheet(model.achievements, appearance: AchievementsLibrary<Game>.appearance) { AchievementsLibrary<Game>.words($0) }
         .onChange(of: model.lastGameFailure) { _, failure in
             if failure != nil { AccessibilityNotification.Announcement(String(localized: "The game stopped unexpectedly")).post() }
         }

@@ -1,3 +1,4 @@
+import AchievementsKitUI
 import AppKit
 import AppTestKit
 import SwiftUI
@@ -95,7 +96,7 @@ enum Snapshot {
             }, hide: { model.playStartedAt = nil })
 
             if run.wantsAny(["play-achievements", "achievements-sheet", "settings"]) {
-                model.achievements.showSample()
+                model.achievements.showSample(SeedAchievements.all)
                 await run.shoot("play-achievements", settle: .seconds(0.8), show: { model.sidebar = .ages })
                 if run.wants("achievements-sheet") {
                     model.sidebar = .ages

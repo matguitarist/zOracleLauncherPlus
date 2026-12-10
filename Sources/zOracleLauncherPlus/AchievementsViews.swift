@@ -3,209 +3,58 @@ import FileKit
 import SwiftUI
 import zOracleLauncherPlusKit
 
-@Observable
-final class AchievementsModel {
-    private(set) var store: AchievementsAccountStore
-    private(set) var progress: [Game: AchievementProgress] = [:]
-    private(set) var loading: Set<Game> = []
-    private(set) var failure: [Game: AchievementsError] = [:]
-    var shown: Game?
-    private var loadedAt: [Game: Date] = [:]
-
-    init() {
-        store = Self.makeStore(storage: Store.isOverridden ? Self.testStorage() : Self.storage)
-    }
-
+extension AchievementsLibrary<Game> {
     nonisolated static let storage = AchievementsAccountStore.Storage(keychainService: "com.mathieuares.zoraclelauncherplus.retroachievements")
 
-    private static func testStorage() -> AchievementsAccountStore.Storage {
-        AchievementsAccountStore.Storage(
-            keychain: .inMemory(service: "zOracleLauncherPlus.achievements.test"),
-            defaultsSuite: "zOracleLauncherPlus.achievements.test"
+    /// Each game's achievements by its USA ROM's MD5. A test run keeps the sign-in in memory, never asks the site
+    /// and draws no badges.
+    static func oracle() -> AchievementsLibrary<Game> {
+        let storage = Store.isOverridden
+            ? AchievementsAccountStore.Storage(keychain: .inMemory(service: "zOracleLauncherPlus.achievements.test"),
+                                               defaultsSuite: "zOracleLauncherPlus.achievements.test")
+            : Self.storage
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        let agent = RetroAchievementsClient.userAgent(app: "zOracleLauncherPlus", version: version)
+        let store = AchievementsAccountStore(storage: storage, client: RetroAchievementsClient(userAgent: agent))
+        return AchievementsLibrary(store: store, fetches: !Store.isOverridden) { $0.retroAchievementsHash }
+    }
+
+    /// The app's own words around the kit's row and sheet.
+    static func words(_ game: Game) -> AchievementsWords {
+        AchievementsWords(
+            gameName: game.name,
+            note: String(localized: "Unlocks in softcore, from any emulator. Earning them in this game comes in a later version."),
+            title: String(localized: "\(game.name) Achievements"),
+            help: String(localized: "Show \(game.name)'s achievements on RetroAchievements")
         )
     }
 
-    private static func makeStore(storage: AchievementsAccountStore.Storage) -> AchievementsAccountStore {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-        let agent = RetroAchievementsClient.userAgent(app: "zOracleLauncherPlus", version: version)
-        return AchievementsAccountStore(storage: storage, client: RetroAchievementsClient(userAgent: agent))
-    }
-
-    func refresh(_ game: Game, force: Bool = false) async {
-        guard let account = store.account else {
-            progress[game] = nil
-            failure[game] = nil
-            return
-        }
-        guard !Store.isOverridden, !loading.contains(game) else { return }
-        if !force, progress[game] != nil, let at = loadedAt[game], Date.now.timeIntervalSince(at) < 600 { return }
-        loading.insert(game)
-        defer { loading.remove(game) }
-        do {
-            progress[game] = try await store.client.progress(hash: game.retroAchievementsHash, account: account)
-            loadedAt[game] = .now
-            failure[game] = nil
-        } catch let error as AchievementsError {
-            failure[game] = error
-        } catch {
-            failure[game] = .unreadable
-        }
-    }
-
-    func showSample() {
-        let storage = Self.testStorage()
-        try? storage.keychain.set("sample-token", for: "Player")
-        UserDefaults(suiteName: storage.defaultsSuite ?? "")?.set("Player", forKey: storage.usernameKey)
-        store = Self.makeStore(storage: storage)
-        for game in Game.allCases { progress[game] = SeedAchievements.progress(for: game) }
-    }
-
-    func forgetSample() {
-        store.signOut()
-        progress = [:]
-        failure = [:]
-        shown = nil
+    /// The app's Space and Radius tokens; no badges fetched in a test run.
+    static var appearance: AchievementsAppearance {
+        var look = AchievementsAppearance()
+        look.spacing.xs = Space.xs
+        look.spacing.sm = Space.sm
+        look.spacing.md = Space.md
+        look.spacing.lg = Space.lg
+        look.badgeCornerRadius = Radius.control
+        look.loadsBadges = !Store.isOverridden
+        return look
     }
 }
 
 enum SeedAchievements {
+    static var all: [Game: AchievementProgress] {
+        Dictionary(uniqueKeysWithValues: Game.allCases.map { ($0, progress(for: $0)) })
+    }
+
     static func progress(for game: Game) -> AchievementProgress {
-        let titles = [
+        .sample(title: game.name, achievements: [
             ("Awakening", "Receive your wooden sword", 5),
             ("First Essence", "Clear the first dungeon", 10),
             ("Ring Collector", "Appraise your first magic ring", 10),
             ("Unscathed", "Defeat a dungeon boss without taking damage", 25),
             ("Linked Hero", "Complete a linked quest", 50),
-        ]
-        let achievements = titles.enumerated().map { index, item in
-            Achievement(id: index + 1, title: item.0, description: item.1, points: item.2, badgeName: "00000")
-        }
-        return AchievementProgress(
-            game: AchievementSet(gameID: 0, title: game.name, iconURL: nil, achievements: achievements),
-            unlocked: [1, 2]
-        )
-    }
-}
-
-struct AchievementsRow: View {
-    @Environment(AppModel.self) private var model
-    let game: Game
-
-    var body: some View {
-        let achievements = model.achievements
-        Group {
-            if let progress = achievements.progress[game] {
-                Button {
-                    achievements.shown = game
-                } label: {
-                    Label(
-                        String(localized: "\(progress.unlockedCount) of \(progress.published.count) achievements · \(progress.unlockedPoints) of \(progress.points) points"),
-                        systemImage: "trophy.fill"
-                    )
-                }
-                .buttonStyle(.borderless)
-                .help("Show \(game.name)'s achievements on RetroAchievements")
-            } else if achievements.loading.contains(game) {
-                HStack(spacing: Space.sm) {
-                    ProgressView().controlSize(.small)
-                    Text("Loading achievements…").foregroundStyle(.secondary)
-                }
-            } else if let failure = achievements.failure[game] {
-                Label(String(localized: "Achievements unavailable"), systemImage: "trophy")
-                    .foregroundStyle(.secondary)
-                    .help(AchievementsSignInSection<AchievementsPasswordNote>.message(for: failure))
-            }
-        }
-        .font(.callout)
-        .task(id: "\(game.rawValue)-\(achievements.store.username ?? "")") { await achievements.refresh(game) }
-    }
-}
-
-struct AchievementsSheet: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    let game: Game
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let progress = model.achievements.progress[game] {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("\(game.name) Achievements").font(.title2.bold())
-                    Text("\(progress.unlockedCount) of \(progress.published.count) unlocked · \(progress.unlockedPoints) of \(progress.points) points")
-                        .foregroundStyle(.secondary)
-                }
-                .padding(Space.lg)
-                Divider()
-                List(ordered(progress)) { achievement in
-                    AchievementLine(achievement: achievement, unlocked: progress.isUnlocked(achievement))
-                }
-                .listStyle(.inset)
-            }
-            Divider()
-            HStack {
-                Text("Unlocks in softcore, from any emulator. Earning them in this game comes in a later version.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: Space.lg)
-                Button("Done") { dismiss() }
-                    .keyboardShortcut(.defaultAction)
-            }
-            .padding(Space.lg)
-        }
-        .frame(width: 520, height: 560)
-    }
-
-    private func ordered(_ progress: AchievementProgress) -> [Achievement] {
-        progress.published.filter(progress.isUnlocked) + progress.published.filter { !progress.isUnlocked($0) }
-    }
-}
-
-struct AchievementLine: View {
-    let achievement: Achievement
-    let unlocked: Bool
-
-    var body: some View {
-        HStack(spacing: Space.md) {
-            badge
-                .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(achievement.title).font(.headline)
-                Text(achievement.description)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: Space.md)
-            Text("\(achievement.points) pts")
-                .font(.callout.monospacedDigit())
-                .foregroundStyle(.secondary)
-        }
-        .padding(.vertical, Space.xs)
-        .opacity(unlocked ? 1 : 0.7)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(unlocked ? Text("Unlocked") : Text("Locked"))
-    }
-
-    @ViewBuilder private var badge: some View {
-        if Store.isOverridden {
-            placeholder
-        } else {
-            AsyncImage(url: achievement.badgeURL(locked: !unlocked)) { image in
-                image.resizable().interpolation(.none)
-            } placeholder: {
-                placeholder
-            }
-        }
-    }
-
-    private var placeholder: some View {
-        ZStack {
-            Rectangle().fill(.quaternary)
-            Image(systemName: unlocked ? "trophy.fill" : "lock.fill").foregroundStyle(.secondary)
-        }
+        ], unlocked: [1, 2])
     }
 }
 

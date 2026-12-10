@@ -1,3 +1,4 @@
+import AchievementsKitUI
 import AppKit
 import AppTestKit
 import ArchiveKit
@@ -140,10 +141,10 @@ extension SelfTest {
 
         let achievements = model.achievements
         check("RetroAchievements starts signed out", achievements.store.account == nil && achievements.progress.isEmpty)
-        achievements.showSample()
+        achievements.showSample(SeedAchievements.all)
         check("signed in, each game shows its achievements", achievements.store.username == "Player"
               && Game.allCases.allSatisfy { achievements.progress[$0]?.unlockedCount == 2 })
-        achievements.forgetSample()
+        achievements.reset()
         check("Sign Out forgets the account and achievements", achievements.store.account == nil && achievements.progress.isEmpty)
 
         let profile = Profile(name: "Imported", gameVersion: BuildRecipe.currentVersion, game: .seasons)

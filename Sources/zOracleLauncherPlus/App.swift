@@ -1,3 +1,4 @@
+import AchievementsKitUI
 import AppKit
 import AppShellUpdates
 import AppTestKit
@@ -115,7 +116,7 @@ final class AppModel {
     }
     var activeGame: Game = .ages
     var gameArt: [Game: GameArt] = [:]
-    let achievements = AchievementsModel()
+    let achievements = AchievementsLibrary<Game>.oracle()
     var showsArt = Store.isOverridden || UserDefaults.standard.object(forKey: AppModel.showsArtKey) as? Bool ?? true {
         didSet {
             if !Store.isOverridden { UserDefaults.standard.set(showsArt, forKey: AppModel.showsArtKey) }
