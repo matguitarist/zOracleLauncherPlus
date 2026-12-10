@@ -69,6 +69,7 @@ extension SelfTest {
             await checkGameSettings(model: model)
             await checkManageProfiles(model: model)
             await checkSaveBackups(model: model)
+            await checkProblemReport(model: model)
             await checkDataFolderMove(model: model)
         }
     }
@@ -228,6 +229,21 @@ extension SelfTest {
         check("deleting a profile deletes its backups", !fm.fileExists(atPath: backups.path))
         model.backupMessage = nil
         model.backupError = nil
+    }
+
+    private static func checkProblemReport(model: AppModel) async {
+        let fm = FileManager.default
+        let game = DataFolder.url.appending(path: "Report Test", directoryHint: .isDirectory)
+        try? fm.createDirectory(at: game, withIntermediateDirectories: true)
+        for name in ["bindings.cfg", "crash_report_1.json", "oracle_of_ages_rom.c"] { try? Data(name.utf8).write(to: game.appending(path: name)) }
+        model.lastGameFailure = GameFailure(profile: UUID(), log: SeedData.gameLog(), status: 134, pid: 1, gameFolder: game, newCrashFiles: ["crash_report_1.json"])
+        let zip = await model.reportProblem(reveal: false)
+        let names = zip.flatMap { try? Zip.names($0) } ?? []
+        check("Report a Problem zips the log, crash file and bindings.cfg, never generated C",
+              Set(names) == ["about.txt", "2026-12-04T20-15-00.log", "bindings.cfg", "crash_report_1.json"], names.joined(separator: ", "))
+        if let zip { try? fm.removeItem(at: zip) }
+        try? fm.removeItem(at: game)
+        model.lastGameFailure = nil
     }
 
     private static func checkDataFolderMove(model: AppModel) async {

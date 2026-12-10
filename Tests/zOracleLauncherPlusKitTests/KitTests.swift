@@ -158,14 +158,27 @@ struct KitTests {
     }
 
     @Test("GameReport parses gb-recompiled log lines and excludes ROMs")
-    func reportAndLogParsing() {
-        let parsed = GameReport.parseLine("[GBRT] Saved battery RAM for 'ZELDA DIN'")
-        #expect(parsed?.source == "GBRT")
-        #expect(parsed?.level == .info)
-        let err = GameReport.parseLine("[SRAM] BLOCKED write to 0xA000")
-        #expect(err?.level == .error)
-        #expect(GameReport.isFailure(status: 0, stoppedByUser: false, crashFilesBefore: [], after: []) == false)
-        #expect(GameReport.isFailure(status: 134, stoppedByUser: false, crashFilesBefore: [], after: []) == true)
-        #expect(GameReport.isFailure(status: 15, stoppedByUser: true, crashFilesBefore: [], after: []) == false)
+    func reportAndLogParsing() throws {
+        let entries = GameReport.parser.parse("""
+        [GBRT] Saved battery RAM for 'ZELDA DIN'
+        [SRAM] BLOCKED write to 0xA000
+        [host +infs] still read
+        """).entries
+        #expect(entries.count == 3)
+        #expect(entries.first?.source == "GBRT")
+        #expect(entries.first?.level == .info)
+        #expect(entries.dropFirst().first?.level == .error)
+        #expect(ProblemReport.isFailure(status: 0, stoppedByUser: false, crashFilesBefore: [], after: []) == false)
+        #expect(ProblemReport.isFailure(status: 134, stoppedByUser: false, crashFilesBefore: [], after: []) == true)
+        #expect(ProblemReport.isFailure(status: 15, stoppedByUser: true, crashFilesBefore: [], after: []) == false)
+
+        let game = FileManager.default.temporaryDirectory.appending(path: "oracle-report-\(UUID())", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: game, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: game) }
+        for name in ["bindings.cfg", "crash_report_1.json", "oracle_of_ages.gbc", "oracle_of_ages_rom.c", "notes.txt"] {
+            try Data("x".utf8).write(to: game.appending(path: name))
+        }
+        #expect(GameReport.files(game: game, sessionLog: nil).map(\.lastPathComponent) == ["bindings.cfg", "crash_report_1.json"])
+        #expect(!GameReport.report.mayInclude(game.appending(path: "oracle_of_ages_rom.c")))
     }
 }
