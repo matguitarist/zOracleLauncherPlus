@@ -191,7 +191,20 @@ extension SelfTest {
         if case .kept(_, let folder) = model.profileMessage { keptFolder = folder }
         check("Delete, Keep Saves moves saves and bindings.cfg to Kept Saves",
               keptFolder.map { fm.fileExists(atPath: $0.appending(path: "saves/\(Game.ages.saveFileName)").path) && fm.fileExists(atPath: $0.appending(path: "bindings.cfg").path) } == true)
-        if let keptFolder { try? fm.removeItem(at: keptFolder) }
+        let again = Profile(name: "My Quest", gameVersion: BuildRecipe.currentVersion, game: .ages)
+        model.context.insert(again)
+        try? model.context.save()
+        let againSave = again.gameFolder.appending(path: "saves/\(Game.ages.saveFileName)")
+        try? fm.createDirectory(at: againSave.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? Data("again".utf8).write(to: againSave)
+        model.delete(again, keepSaves: true)
+        var secondFolder: URL?
+        if case .kept(_, let folder) = model.profileMessage { secondFolder = folder }
+        check("Keep Saves again under the same name keeps the first saves too",
+              secondFolder != nil && secondFolder != keptFolder
+                  && keptFolder.map { fm.fileExists(atPath: $0.appending(path: "saves/\(Game.ages.saveFileName)").path) } == true,
+              secondFolder?.lastPathComponent ?? "none")
+        for folder in [keptFolder, secondFolder].compactMap(\.self) { try? fm.removeItem(at: folder) }
         model.profileMessage = nil
     }
 
