@@ -4,7 +4,7 @@ import Foundation
 
 extension BuildRecipe {
     /// Upstream recomp repository tracked for new commits and changelogs.
-    public static let upstream = UpstreamRepo(owner: "sp00nznet", repo: "oracle-recompiled", branch: "main")
+    public static let upstream = UpstreamRepo(owner: "sp00nznet", repo: "oracle-recompiled")
 
     /// Pinned commit SHA of `oracle-recompiled` in the tested recipe.
     public static var pinnedCommit: String {
