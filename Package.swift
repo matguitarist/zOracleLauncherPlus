@@ -5,8 +5,8 @@ let package = Package(
     name: "zOracleLauncherPlus",
     platforms: [.macOS(.v26)],
     dependencies: [
-        // Profile names and files, save backups, shared by my game launchers.
-        .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.5.1"),
+        // Profile names and files, save backups, upstream updates, shared by my game launchers.
+        .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.6.0"),
         // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
         .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.4.0"),
         // The Log page's viewer, shared by my Mac apps.

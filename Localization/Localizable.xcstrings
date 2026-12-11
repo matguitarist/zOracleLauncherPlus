@@ -271,6 +271,16 @@
         }
       }
     },
+    "Allows rebuilding directly from the latest commit on GitHub. Untested; your current build and saves stay safe if a build fails.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet de reconstruire directement depuis le dernier commit sur GitHub. Non testé ; votre version actuelle et vos sauvegardes restent intactes si la construction échoue."
+          }
+        }
+      }
+    },
     "Also used for %@.": {
       "localizations": {
         "fr": {
@@ -461,6 +471,16 @@
         }
       }
     },
+    "Build the latest upstream commit into this profile. Your saves and settings stay.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Construire le dernier commit en amont dans ce profil. Vos sauvegardes et réglages restent."
+          }
+        }
+      }
+    },
     "Building %@": {
       "localizations": {
         "fr": {
@@ -557,6 +577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher des mises à jour…"
+          }
+        }
+      }
+    },
+    "Check for a New Version": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher une nouvelle version"
           }
         }
       }
@@ -941,6 +971,16 @@
         }
       }
     },
+    "Enable test builds in Settings › Updates to try the latest upstream commit.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez les versions de test dans Réglages › Mises à jour pour essayer le dernier commit en amont."
+          }
+        }
+      }
+    },
     "Escape": {
       "localizations": {
         "fr": {
@@ -1047,6 +1087,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Journal du jeu"
+          }
+        }
+      }
+    },
+    "Game Source (oracle-recompiled)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source du jeu (oracle-recompiled)"
           }
         }
       }
@@ -1481,6 +1531,16 @@
         }
       }
     },
+    "Look for newer upstream commits of oracle-recompiled (⌘R)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher de nouveaux commits d’oracle-recompiled (⌘R)"
+          }
+        }
+      }
+    },
     "Looks once a day for a new version on GitHub.": {
       "localizations": {
         "fr": {
@@ -1667,6 +1727,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune"
+          }
+        }
+      }
+    },
+    "Offer test builds (latest upstream)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposer les versions de test (dernier commit)"
           }
         }
       }
@@ -2541,6 +2611,16 @@
         }
       }
     },
+    "Tested recipe %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recette testée %@"
+          }
+        }
+      }
+    },
     "That folder already has an item named “%@”. Choose another folder.": {
       "localizations": {
         "fr": {
@@ -3041,6 +3121,16 @@
         }
       }
     },
+    "Update": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour"
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "fr": {
@@ -3057,6 +3147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les mises à jour sont désactivées dans cette version."
+          }
+        }
+      }
+    },
+    "Upstream commits available (%@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveaux commits disponibles (%@)"
           }
         }
       }
@@ -3137,6 +3237,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout ce que fait Oracle Launcher Plus est consigné ici : compilations et chaque lancement ou arrêt du jeu."
+          }
+        }
+      }
+    },
+    "What's New": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés"
+          }
+        }
+      }
+    },
+    "What's New in oracle-recompiled": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés d’oracle-recompiled"
           }
         }
       }

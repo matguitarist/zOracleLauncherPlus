@@ -136,6 +136,15 @@ final class AppModel {
     var checksForUpdates = AppUpdater.shared.automaticallyChecks {
         didSet { AppUpdater.shared.automaticallyChecks = checksForUpdates }
     }
+    var offersTestBuilds = Store.isOverridden ? false : UserDefaults.standard.bool(forKey: AppModel.offersTestBuildsKey) {
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(offersTestBuilds, forKey: AppModel.offersTestBuildsKey) }
+        }
+    }
+    var upstreamState: UpstreamCheckState? = Store.isOverridden ? nil : UpdateSchedule.readCache(UpstreamCheckState.self, from: DataFolder.upstreamCache)
+    var checkingUpstream = false
+    var upstreamCheckError: String?
+    var showUpstreamChanges = false
 
     let container: ModelContainer
     var context: ModelContext { container.mainContext }
@@ -201,6 +210,9 @@ final class AppModel {
         self.container = container
         logViewer = LogViewerModel(store: Store.log)
         for game in Game.allCases where rom(for: game) != nil { welcomeStates[game] = .ready }
+        if !Store.isOverridden {
+            Task { await checkForUpstreamUpdate() }
+        }
     }
 
     var rom: RomSource? { rom(for: activeGame) }

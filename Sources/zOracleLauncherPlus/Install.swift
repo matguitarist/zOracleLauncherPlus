@@ -63,6 +63,8 @@ nonisolated enum DataFolder {
     static var builds: URL { buildRoot.appending(path: "Builds", directoryHint: .isDirectory) }
     static var tools: URL { buildRoot.appending(path: "Tools", directoryHint: .isDirectory) }
     static var profiles: URL { url.appending(path: "Profiles", directoryHint: .isDirectory) }
+    static var upstreamCache: URL { url.appending(path: "Caches/upstream-update.json") }
+    static var changelogCache: URL { url.appending(path: "Caches/changelog-cache.json") }
 
     static var runROM: URL {
         let folder = Store.isOverridden
@@ -149,9 +151,10 @@ extension ProfileBuilder.Failure {
 }
 
 extension AppModel {
-    func startInstall(rebuilding target: Profile? = nil) {
+    func startInstall(rebuilding target: Profile? = nil, upstreamCommit: String? = nil) {
         guard installTask == nil, !isPlaying, let source = target.map({ rom(for: $0.game) }) ?? rom else { return }
-        let recipe = source.game.recipe
+        let baseRecipe = source.game.recipe
+        let recipe = upstreamCommit.map { baseRecipe.withUpstreamCommit($0) } ?? baseRecipe
         install = InstallState(game: recipe.game, version: recipe.version)
         log.post(.info, "Building \(recipe.executable), recipe \(recipe.version)", source: "Build")
         let cancel = Shell.CancelFlag()
