@@ -3251,6 +3251,16 @@
         }
       }
     },
+    "What's New in %@ %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés de %1$@ %2$@"
+          }
+        }
+      }
+    },
     "What's New in oracle-recompiled": {
       "localizations": {
         "fr": {

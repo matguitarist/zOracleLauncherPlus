@@ -11,6 +11,11 @@ extension BuildRecipe {
         sharedSources.first { $0.path.isEmpty }?.commit ?? ""
     }
 
+    /// VersionChanges representation of this tested recipe for `LauncherKitUI.WhatsNewSheet`.
+    public var recipeChanges: VersionChanges {
+        VersionChanges(tag: version, notes: notes.isEmpty ? nil : notes, page: Self.upstream.commitURL(Self.pinnedCommit))
+    }
+
     /// Returns a copy of this recipe pointing `oracle-recompiled` at `commit` (for optional test builds).
     public func withUpstreamCommit(_ commit: String) -> BuildRecipe {
         var copy = self

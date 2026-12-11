@@ -55,11 +55,13 @@ public struct BuildRecipe: Equatable, Sendable {
     public var cmake: Tool
     public var ninja: Tool
     public var libraries: [Library]
+    public var notes: String
 
     public init(
         game: Game,
         version: String,
         sources: [Source],
+        notes: String = "",
         cmake: Tool = BuildRecipe.cmake,
         ninja: Tool = BuildRecipe.ninja,
         libraries: [Library] = BuildRecipe.bundledLibraries
@@ -67,6 +69,7 @@ public struct BuildRecipe: Equatable, Sendable {
         self.game = game
         self.version = version
         self.sources = sources
+        self.notes = notes
         self.cmake = cmake
         self.ninja = ninja
         self.libraries = libraries
@@ -134,8 +137,13 @@ public struct BuildRecipe: Equatable, Sendable {
 
     public static let currentVersion = "2026.12.04"
 
-    public static let ages = BuildRecipe(game: .ages, version: currentVersion, sources: sharedSources)
-    public static let seasons = BuildRecipe(game: .seasons, version: currentVersion, sources: sharedSources)
+    public static let currentNotes = """
+    - Tested macOS build of oracle-recompiled and gb-recompiled with bundled SDL2.
+    - Keeps your saves and controller bindings when rebuilding.
+    """
+
+    public static let ages = BuildRecipe(game: .ages, version: currentVersion, sources: sharedSources, notes: currentNotes)
+    public static let seasons = BuildRecipe(game: .seasons, version: currentVersion, sources: sharedSources, notes: currentNotes)
 
     /// Every pinned source across the recipe and its bundled libraries, for Settings › General › About.
     public static var allSources: [Source] {
