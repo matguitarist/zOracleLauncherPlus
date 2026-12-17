@@ -8,6 +8,6 @@ public extension SaveLayout {
     /// and a rebuild in progress.
     static let oracle = SaveLayout(
         folder: "saves",
-        settings: ["bindings.cfg"],
+        settings: ["bindings.cfg", "controllers.json"],
         isBackup: { names in names.contains { $0.hasSuffix(".sav") || $0.hasSuffix(".srm") || $0.hasSuffix(".srm.bak") } })
 }

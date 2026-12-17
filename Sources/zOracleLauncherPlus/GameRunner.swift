@@ -97,6 +97,12 @@ extension AppModel {
         playFailure = nil
         lastGameFailure = nil
         log.post(.info, "Starting \(profile.name) (\(profile.gameVersion)) from \(profile.gameFolder.path)", source: "Play")
+        // The buttons of the controller in use. Failing that, the game starts with the last ones.
+        do {
+            try GBBindings.prepareLaunch(game: profile.gameFolder, controller: controllers.current)
+        } catch {
+            log.post(.error, "Unable to set the controller's buttons: \(error.localizedDescription)", source: "Play")
+        }
         do {
             game = try await GameRunner(profile: profile, extraArguments: extraArguments, environment: environment) { [weak self] status in
                 self?.gameEnded(status: status)

@@ -1,5 +1,6 @@
 import AppKit
 import AppShellUpdates
+import ControllerKit
 import SwiftUI
 import zOracleLauncherPlusKit
 
@@ -181,6 +182,7 @@ struct AboutSection: View {
                 Spacer()
                 Link("gb-recompiled", destination: Credits.gbRecompiled)
             }
+            Link("Controller icons: Universal Dynamic Input (CC0)", destination: ControllerIcons.creditURL)
             DisclosureGroup("Build sources") {
                 ForEach(BuildRecipe.allSources, id: \.name) { source in
                     LabeledContent {
@@ -209,6 +211,7 @@ enum AboutCredits {
             .text(built + "\n" + String(localized: "The ports are by \(Credits.portAuthor), built on gb-recompiled by \(Credits.upstreamRecompAuthor).")),
             .links([
                 ("oracle-recompiled", Credits.oracleRecompiled),
+                (ControllerIcons.creditName, ControllerIcons.creditURL),
                 ("MIT", Credits.oracleRecompiledLicense),
                 ("gb-recompiled", Credits.gbRecompiled),
                 ("MIT", Credits.gbRecompiledLicense),

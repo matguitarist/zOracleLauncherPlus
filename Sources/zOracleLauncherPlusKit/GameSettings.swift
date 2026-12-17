@@ -70,7 +70,7 @@ public struct GBKeyBind: Equatable, Sendable {
 }
 
 /// A button's gamepad binding matching `gb-recompiled`'s `PadBind` struct.
-public struct GBPadBind: Equatable, Sendable {
+public struct GBPadBind: Codable, Equatable, Sendable {
     public var button: Int
     public var button1: Int
     public var axis: Int

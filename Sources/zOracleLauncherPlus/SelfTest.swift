@@ -2,6 +2,7 @@ import AchievementsKitUI
 import AppKit
 import AppTestKit
 import ArchiveKit
+import ControllerKit
 import LogKit
 import ProcessKit
 import SwiftData
@@ -60,8 +61,8 @@ extension SelfTest {
             check("About shows each game's recipe or that it isn't built",
                   about.string.contains(String(localized: "\(Game.ages.name) built from recipe \(BuildRecipe.currentVersion)"))
                   && about.string.contains(String(localized: "\(Game.seasons.name) not built yet")), about.string)
-            check("About links to oracle-recompiled, gb-recompiled and their licenses",
-                  links == Set([Credits.oracleRecompiled, Credits.oracleRecompiledLicense, Credits.gbRecompiled, Credits.gbRecompiledLicense]), "\(links)")
+            check("About links to oracle-recompiled, gb-recompiled, the controller icons and their licenses",
+                  links == Set([Credits.oracleRecompiled, Credits.oracleRecompiledLicense, Credits.gbRecompiled, Credits.gbRecompiledLicense, ControllerIcons.creditURL]), "\(links)")
             check("About lists every pinned source with its commit",
                   !BuildRecipe.allSources.isEmpty && BuildRecipe.allSources.allSatisfy { $0.commitURL.absoluteString.hasSuffix("/commit/" + $0.commit) && $0.commit.count == 40 },
                   "\(BuildRecipe.allSources.count) sources")
@@ -123,6 +124,19 @@ extension SelfTest {
             return
         }
         check("bindings.cfg round-trips cleanly", GBBindings.read(game: profile.gameFolder) == settings)
+        // Each controller keeps its own buttons, and the game gets those of the one in use.
+        let stadia = ConnectedController(name: "Stadia Controller"), pro = ConnectedController(name: "Pro Controller")
+        var pads = GBBindings.controllerPads(game: profile.gameFolder)
+        pads[stadia].assign(.x, to: .a)
+        do {
+            try GBBindings.write(controllerPads: pads, game: profile.gameFolder, controller: stadia)
+            let saved = GBBindings.read(game: profile.gameFolder).pads
+            check("a button assigned on one controller reaches the game, and leaves Select", saved[.a]?.button == 2 && saved[.select]?.button1 == -1, "\(saved)")
+            try GBBindings.prepareLaunch(game: profile.gameFolder, controller: pro)
+            check("another controller starts with its own buttons", GBBindings.read(game: profile.gameFolder) == settings)
+        } catch {
+            check("each controller's buttons are saved", false, error.localizedDescription)
+        }
     }
 
     private static func checkArtAndImport(model: AppModel) async {

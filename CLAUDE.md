@@ -46,6 +46,9 @@ Shared rules for how every project is laid out and named:
 ## Checks specific to this app
 
 - `APP_SNAPSHOT_MIN=1 tools/snap.sh` shoots the window at its smallest size.
+- `APP_SNAPSHOT_CONTROLLER="Pro Controller;Stadia Controller" tools/snap.sh` shows Settings › Controls as with those
+  controllers connected, the first in use (ControllerKit guesses the family from the name); empty for none.
+  `APP_SNAPSHOT_PRESSED=right,l1` holds buttons down.
 - `AGES_ROM_PATH=<rom> SEASONS_ROM_PATH=<rom> APP_SELFTEST_BUILD=1 tools/selftest.sh` builds each game whose ROM is
   given for real (several minutes, needs the network) and runs a headless smoke test.
 - Never test against the real database, `~/Library/Application Support/zOracleLauncherPlus/zOracleLauncherPlus.store`.

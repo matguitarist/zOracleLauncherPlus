@@ -1,5 +1,6 @@
 import AppKit
-import GameController
+import ControllerKit
+import ControllerKitUI
 import SwiftUI
 import zOracleLauncherPlusKit
 
@@ -220,9 +221,18 @@ struct ControlsSettingsView: View {
     @State private var bindings = GBBindings()
     @State private var loadedFor: UUID?
     @State private var saveError: String?
-    @State private var controllers = ControllerMonitor()
+    @State private var controllerPads = PerController(shared: GBBindings.defaultPads)
     @State private var listening: GBButton?
+    /// The button waiting for a press on a controller.
+    @State private var padListening: GBButton?
     @State private var monitor: Any?
+
+    private var controllers: ControllerMonitor { model.controllers }
+    /// The buttons of the controller in use: each model keeps its own.
+    private var pads: GBBindings.Pads {
+        get { controllerPads[controllers.current] }
+        nonmutating set { controllerPads[controllers.current] = newValue }
+    }
 
     var body: some View {
         SettingsGamePicker()
@@ -233,8 +243,24 @@ struct ControlsSettingsView: View {
                     guard loadedFor == profile.uuid, old != new else { return }
                     save(profile)
                 }
-                .onChange(of: listening) { _, target in target == nil ? stopListening() : startListening() }
-                .onDisappear { listening = nil }
+                .onChange(of: controllerPads) { old, new in
+                    guard loadedFor == profile.uuid, old != new else { return }
+                    save(profile)
+                }
+                .onChange(of: listening) { _, target in
+                    if target != nil { padListening = nil }
+                    updateListening()
+                }
+                .onChange(of: padListening) { _, target in
+                    if target != nil { listening = nil }
+                    updateListening()
+                }
+                .onAppear { controllers.startWatchingPresses() }
+                .onDisappear {
+                    listening = nil
+                    padListening = nil
+                    controllers.stopWatchingPresses()
+                }
         } else {
             NotInstalledSection()
         }
@@ -261,6 +287,7 @@ struct ControlsSettingsView: View {
                     GridRow(alignment: .firstTextBaseline) {
                         HStack(spacing: Space.xs) {
                             Text(button.title)
+                                .foregroundStyle(isPressed(button) ? AnyShapeStyle(Palette.accentText) : AnyShapeStyle(.primary))
                             if let action = button.action {
                                 Text(action).foregroundStyle(.secondary)
                             }
@@ -273,46 +300,58 @@ struct ControlsSettingsView: View {
             }
             .tint(.primary)
             HStack {
+                Button("Swap A and B") { (pads[.a], pads[.b]) = (pads[.b], pads[.a]) }
+                    .help("Trades the controller's buttons for A and B. On a Game Boy, A is on the right.")
                 Spacer()
                 Button("Restore Defaults") {
                     bindings.keys = GBBindings.defaultKeys
-                    bindings.pads = GBBindings.defaultPads
+                    pads = GBBindings.defaultPads
                     bindings.deadzone = 0.2
                 }
-                .disabled(bindings.keys == GBBindings.defaultKeys && bindings.pads == GBBindings.defaultPads)
+                .disabled(bindings.keys == GBBindings.defaultKeys && pads == GBBindings.defaultPads)
             }
         } header: {
             Text("Player 1")
         } footer: {
-            Text("Click a key, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.")
+            Text("Click a key or a controller button, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.")
         }
         .disabled(model.isPlaying)
+        Section {
+            ConnectedControllersList(controllers, accent: Palette.accent)
+            ControllerIconsPicker(selection: Bindable(controllers).chosenIcons)
+        } header: {
+            Text("Controllers")
+        } footer: {
+            Text("Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.")
+        }
         SaveErrorSection(message: saveError)
     }
 
     private var connected: String {
-        controllers.names.isEmpty ? String(localized: "None connected") : controllers.names.formatted(.list(type: .and))
+        guard let current = controllers.current else { return String(localized: "None connected") }
+        return current.name ?? String(localized: "Controller")
     }
 
     private func padCell(_ button: GBButton) -> some View {
-        let selection = Binding<GBPadButton>(
-            get: { GBPadButton(rawValue: bindings.pads[button]?.button ?? -1) ?? .unset },
-            set: { newValue in
-                var bind = bindings.pads[button] ?? GBBindings.defaultPads[button]!
-                bind.button = newValue.rawValue
-                bindings.pads[button] = bind
-            }
-        )
-        return Picker(button.title, selection: selection) {
-            ForEach(GBPadButton.allCases) { choice in
-                Text(choice.title).tag(choice)
-            }
-        }
-        .labelsHidden()
-        .pickerStyle(.menu)
-        .buttonStyle(.bordered)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityLabel(Text("Controller button for \(button.title)"))
+        ControllerButtonPicker(String(localized: "Controller button for \(button.title)"),
+                               selection: Binding { controllerButton(pads[button]?.button) } set: { new in
+                                   pads.assign(new.flatMap { GBPadButton($0, on: controllers.layoutFamily) } ?? .unset, to: button)
+                               },
+                               isListening: Binding { padListening == button } set: { padListening = $0 ? button : nil },
+                               monitor: controllers, choices: GBPadButton.allCases.compactMap { $0.button(on: controllers.layoutFamily) })
+            .pressedHighlight(isPressed(button), accent: Palette.accent, cornerRadius: Radius.control)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func controllerButton(_ number: Int?) -> ControllerButton? {
+        number.flatMap(GBPadButton.init(rawValue:))?.button(on: controllers.layoutFamily)
+    }
+
+    /// Whether what plays this button is held down now: its button, its second one, or the left stick for a direction.
+    private func isPressed(_ button: GBButton) -> Bool {
+        if let direction = button.direction, controllers.leftStick.contains(direction) { return true }
+        let bind = pads[button]
+        return [bind?.button, bind?.button1].contains { controllerButton($0).map(controllers.pressed.contains) ?? false }
     }
 
     private func keyCell(_ button: GBButton) -> some View {
@@ -354,9 +393,15 @@ struct ControlsSettingsView: View {
         return String(localized: "Also used for \(others.map(\.title).formatted(.list(type: .and))).")
     }
 
-    private func startListening() {
+    private func updateListening() {
         stopListening()
+        guard listening != nil || padListening != nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { event in
+            if padListening != nil {
+                guard event.type == .keyDown, event.keyCode == 53 else { return event }
+                padListening = nil
+                return nil
+            }
             guard let target = listening else { return event }
             if event.type == .keyDown, event.keyCode == 53 {
                 listening = nil
@@ -395,7 +440,9 @@ struct ControlsSettingsView: View {
     private func load(_ profile: Profile) {
         loadedFor = nil
         listening = nil
+        padListening = nil
         bindings = GBBindings.read(game: profile.gameFolder)
+        controllerPads = GBBindings.controllerPads(game: profile.gameFolder)
         saveError = nil
         loadedFor = profile.uuid
     }
@@ -403,7 +450,14 @@ struct ControlsSettingsView: View {
     private func save(_ profile: Profile) {
         guard !model.isPlaying else { return }
         do {
-            try bindings.write(game: profile.gameFolder)
+            // Only a real change: showing the page must not make the file.
+            if controllerPads != GBBindings.controllerPads(game: profile.gameFolder) {
+                try GBBindings.write(controllerPads: controllerPads, game: profile.gameFolder, controller: controllers.current)
+            }
+            // The controller's buttons stay as the line above left them.
+            var keys = bindings
+            keys.pads = GBBindings.read(game: profile.gameFolder).pads
+            try keys.write(game: profile.gameFolder)
             saveError = nil
         } catch {
             saveError = String(localized: "Unable to save the controls: \(error.localizedDescription)")
@@ -425,6 +479,17 @@ extension GBButton {
         }
     }
 
+    /// The d-pad direction this is, if it's one.
+    var direction: ControllerButton? {
+        switch self {
+        case .up: .dpadUp
+        case .down: .dpadDown
+        case .left: .dpadLeft
+        case .right: .dpadRight
+        default: nil
+        }
+    }
+
     var action: String? {
         switch self {
         case .a: String(localized: "Item A / Talk")
@@ -432,29 +497,6 @@ extension GBButton {
         case .select: String(localized: "Map")
         case .start: String(localized: "Inventory")
         default: nil
-        }
-    }
-}
-
-extension GBPadButton {
-    var title: String {
-        switch self {
-        case .unset: String(localized: "Not set")
-        case .a: String(localized: "Bottom Button")
-        case .b: String(localized: "Right Button")
-        case .x: String(localized: "Left Button")
-        case .y: String(localized: "Top Button")
-        case .back: String(localized: "Back (View)")
-        case .guide: String(localized: "Home")
-        case .start: String(localized: "Start (Menu)")
-        case .leftStick: String(localized: "Left Stick Press")
-        case .rightStick: String(localized: "Right Stick Press")
-        case .leftShoulder: String(localized: "Left Shoulder")
-        case .rightShoulder: String(localized: "Right Shoulder")
-        case .dpadUp: String(localized: "D-pad Up")
-        case .dpadDown: String(localized: "D-pad Down")
-        case .dpadLeft: String(localized: "D-pad Left")
-        case .dpadRight: String(localized: "D-pad Right")
         }
     }
 }
@@ -484,26 +526,5 @@ enum KeyTitle {
         case "right gui": String(localized: "Right Command")
         default: name.hasPrefix("Keypad") ? name.replacingOccurrences(of: "Keypad", with: String(localized: "Keypad")) : name
         }
-    }
-}
-
-@MainActor @Observable
-final class ControllerMonitor {
-    private(set) var names: [String] = []
-    @ObservationIgnored private var observers: [NSObjectProtocol] = []
-
-    init() {
-        refresh()
-        for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect] {
-            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.refresh() }
-            })
-        }
-    }
-
-    private func refresh() { names = Self.connected() }
-
-    static func connected() -> [String] {
-        GCController.controllers().map { $0.vendorName ?? String(localized: "Controller") }
     }
 }

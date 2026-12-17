@@ -711,6 +711,16 @@
         }
       }
     },
+    "Click a key or a controller button, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur une touche ou un bouton de la manette, puis appuyez sur le nouveau. Le clavier et une manette fonctionnent en même temps, et le stick gauche se déplace comme la croix directionnelle."
+          }
+        }
+      }
+    },
     "Click a key, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.": {
       "localizations": {
         "fr": {
@@ -787,6 +797,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bouton de manette pour %@"
+          }
+        }
+      }
+    },
+    "Controller icons: Universal Dynamic Input (CC0)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icônes de manette : Universal Dynamic Input (CC0)"
+          }
+        }
+      }
+    },
+    "Controllers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manettes"
           }
         }
       }
@@ -967,6 +997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dupliquer"
+          }
+        }
+      }
+    },
+    "Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque modèle de manette garde ses propres boutons. Au démarrage, le jeu prend ceux de la dernière manette utilisée."
           }
         }
       }
@@ -2601,6 +2641,16 @@
         }
       }
     },
+    "Swap A and B": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inverser A et B"
+          }
+        }
+      }
+    },
     "System (%@)": {
       "localizations": {
         "fr": {
@@ -2937,6 +2987,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bouton du haut"
+          }
+        }
+      }
+    },
+    "Trades the controller's buttons for A and B. On a Game Boy, A is on the right.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échange les boutons de la manette pour A et B. Sur la Game Boy, A est à droite."
           }
         }
       }
