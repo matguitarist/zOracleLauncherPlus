@@ -1,5 +1,5 @@
 {
-  "originHash" : "6bc74accb6e9c2eaaa025c27c594a42fa4c3ea29838fedc2550c8aa11c11cbfd",
+  "originHash" : "8a842beb95aaed45db9e1d544b4915b7c7e2deccf614db63c4f803ec3bf42710",
   "pins" : [
     {
       "identity" : "achievementskit",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/ControllerKit",
       "state" : {
-        "revision" : "af8b25191cc2c56b5ff955e7caf39268781c155c",
-        "version" : "0.4.0"
+        "revision" : "a9609ae5e8fb9ec2e6446f102cc3e9cc2420beda",
+        "version" : "0.8.0"
       }
     },
     {
