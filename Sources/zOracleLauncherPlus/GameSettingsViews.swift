@@ -1,6 +1,7 @@
 import AppKit
 import ControllerKit
 import ControllerKitUI
+import LauncherKitUI
 import SwiftUI
 import zOracleLauncherPlusKit
 
@@ -14,22 +15,28 @@ struct SettingsGamePicker: View {
 
     var body: some View {
         @Bindable var model = model
-        Section {
-            Picker("Game", selection: $model.activeGame) {
-                ForEach(Game.allCases) { game in
-                    Text(verbatim: game.name).tag(game)
+        if let profile = model.currentProfile {
+            ProfileSettingsSection(profiles: model.profiles, current: profile, isPlaying: model.isPlaying,
+                                   title: title(_:),
+                                   note: Text("Changes apply the next time you play \(profile.name).")) { picked in
+                model.activeGame = picked.game
+                model.selection = picked.uuid
+            }
+        } else if Game.allCases.count > 1 {
+            // No profile of this game yet: the game can still be switched to one that has.
+            Section {
+                Picker("Game", selection: $model.activeGame) {
+                    ForEach(Game.allCases) { game in
+                        Text(verbatim: game.name).tag(game)
+                    }
                 }
             }
-            if let profile = model.currentProfile {
-                LabeledContent("Profile", value: profile.name)
-            }
-        } footer: {
-            if model.isPlaying {
-                Text("Quit the game to change these settings.")
-            } else if let profile = model.currentProfile {
-                Text("Changes apply the next time you play \(profile.name).")
-            }
         }
+    }
+
+    /// The game's name too when the list holds profiles of several games and the profile's name doesn't say it.
+    private func title(_ profile: Profile) -> String {
+        Set(model.profiles.map(\.game)).count > 1 && profile.name != profile.game.name ? "\(profile.name) (\(profile.game.name))" : profile.name
     }
 }
 
@@ -40,19 +47,6 @@ struct NotInstalledSection: View {
         Section {
             Text("Build \(model.activeGame.name) first. Its settings appear here once it's installed.")
                 .foregroundStyle(.secondary)
-        }
-    }
-}
-
-struct SaveErrorSection: View {
-    let message: String?
-
-    var body: some View {
-        if let message {
-            Section {
-                Label(message, systemImage: "exclamationmark.triangle.fill")
-                    .symbolRenderingMode(.multicolor)
-            }
         }
     }
 }
@@ -86,7 +80,7 @@ struct DisplaySettingsView: View {
                     Text(verbatim: "\(scale)× (\(160 * scale) × \(144 * scale))").tag(scale)
                 }
             }
-            Toggle("Vertical sync", isOn: $bindings.vsync)
+            Toggle("V-Sync", isOn: $bindings.vsync)
             Toggle("Show frame rate", isOn: $bindings.showFPS)
         } header: {
             Text("Window")
@@ -112,7 +106,7 @@ struct DisplaySettingsView: View {
         }
         .disabled(model.isPlaying)
 
-        SaveErrorSection(message: saveError)
+        SettingsErrorSection(saveError)
     }
 
     private func load(_ profile: Profile) {
@@ -158,25 +152,7 @@ struct SoundSettingsView: View {
 
     @ViewBuilder private var form: some View {
         Section {
-            LabeledContent("Volume") {
-                HStack(spacing: Space.sm) {
-                    Slider(value: volume, in: 0...100) {
-                        Text("Volume")
-                    } minimumValueLabel: {
-                        Image(systemName: "speaker.fill").foregroundStyle(.secondary).accessibilityHidden(true)
-                    } maximumValueLabel: {
-                        Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary).accessibilityHidden(true)
-                    }
-                    .labelsHidden()
-                    .accessibilityValue(Text(percent(bindings.volume)))
-                    ZStack(alignment: .trailing) {
-                        Text(percent(100)).hidden()
-                        Text(percent(bindings.volume))
-                    }
-                    .monospacedDigit()
-                    .accessibilityHidden(true)
-                }
-            }
+            VolumeRow(value: $bindings.volume)
             Picker("Game speed", selection: $bindings.speedPercent) {
                 Text("50%").tag(50)
                 Text("100%").tag(100)
@@ -186,12 +162,9 @@ struct SoundSettingsView: View {
             }
         }
         .disabled(model.isPlaying)
-        SaveErrorSection(message: saveError)
+        SettingsErrorSection(saveError)
     }
 
-    private var volume: Binding<Double> {
-        Binding { Double(bindings.volume) } set: { bindings.volume = GBBindings.clampVolume(Int(($0 / 5).rounded()) * 5) }
-    }
 
     private func percent(_ value: Int) -> String { (Double(value) / 100).formatted(.percent) }
 
@@ -289,7 +262,7 @@ struct ControlsSettingsView: View {
             footer: Text("Click a key or a controller button, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.")
         )
         .disabled(model.isPlaying)
-        SaveErrorSection(message: saveError)
+        SettingsErrorSection(saveError)
     }
 
     private var connected: String {
