@@ -471,16 +471,6 @@
         }
       }
     },
-    "Build the latest upstream commit into this profile. Your saves and settings stay.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Construire le dernier commit en amont dans ce profil. Vos sauvegardes et réglages restent."
-          }
-        }
-      }
-    },
     "Building %@": {
       "localizations": {
         "fr": {
@@ -1007,16 +997,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chaque modèle de manette garde ses propres boutons. Au démarrage, le jeu prend ceux de la dernière manette utilisée."
-          }
-        }
-      }
-    },
-    "Enable test builds in Settings › Updates to try the latest upstream commit.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activez les versions de test dans Réglages › Mises à jour pour essayer le dernier commit en amont."
           }
         }
       }
@@ -2047,6 +2027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quittez le jeu pour restaurer les parties"
+          }
+        }
+      }
+    },
+    "Quit the game to update": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quittez le jeu pour mettre à jour"
           }
         }
       }
@@ -3191,16 +3181,6 @@
         }
       }
     },
-    "Update": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mettre à jour"
-          }
-        }
-      }
-    },
     "Updates": {
       "localizations": {
         "fr": {
@@ -3217,16 +3197,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les mises à jour sont désactivées dans cette version."
-          }
-        }
-      }
-    },
-    "Upstream commits available (%@)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouveaux commits disponibles (%@)"
           }
         }
       }
@@ -3267,6 +3237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume"
+          }
+        }
+      }
+    },
+    "Wait for the build to finish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendez la fin de la compilation"
           }
         }
       }
@@ -3327,16 +3307,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouveautés de %1$@ %2$@"
-          }
-        }
-      }
-    },
-    "What's New in oracle-recompiled": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouveautés d’oracle-recompiled"
           }
         }
       }

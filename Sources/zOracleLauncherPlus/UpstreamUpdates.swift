@@ -16,7 +16,8 @@ extension AppModel {
         upstreamCheckError = nil
         do {
             var cache = UpdateSchedule.readCache([String: [ChangeEntry]].self, from: DataFolder.changelogCache) ?? [:]
-            let result = try await UpstreamCheck.fetch(cache: &cache)
+            let result = try await BranchUpdateCheck.fetch(
+                repo: BuildRecipe.upstream, pinnedCommit: BuildRecipe.pinnedCommit, cache: &cache)
             upstreamState = result
             try? UpdateSchedule.writeCache(result, to: DataFolder.upstreamCache)
             try? UpdateSchedule.writeCache(cache, to: DataFolder.changelogCache)
@@ -29,69 +30,35 @@ extension AppModel {
     }
 
     func hasUpstreamUpdate(for profile: Profile) -> Bool {
-        upstreamState?.hasUpdate(for: profile.gameVersion) ?? false
+        upstreamState?.hasUpdate(for: profile.gameVersion, pinnedCommit: BuildRecipe.pinnedCommit) ?? false
     }
 }
 
-/// Shows upstream `oracle-recompiled` updates on the Play page:
-/// - With test builds enabled: full `UpdateCard` with changelog and Update button.
-/// - With test builds off (default safe mode): compact notice with What's New sheet.
+/// Upstream commits newer than the tested recipe, on the Play page: Update when test builds are on, What's New otherwise.
 struct UpstreamUpdateView: View {
     @Environment(AppModel.self) private var model
     let profile: Profile
-    let upstream: UpstreamCheckState
+    let upstream: BranchUpdateState
 
     var body: some View {
-        @Bindable var model = model
-        let versions = upstream.changes.map { [$0] } ?? []
-        if model.offersTestBuilds {
-            UpdateCard(
-                tag: upstream.head.shortSHA,
-                published: upstream.head.date,
-                isTest: true,
-                versions: versions,
-                repo: BuildRecipe.upstream,
-                buttonTitle: String(localized: "Update"),
-                buttonDisabled: model.rom(for: profile.game) == nil || model.isPlaying || model.install != nil,
-                buttonHelp: model.rom(for: profile.game) == nil
-                    ? String(localized: "Choose the ROM first")
-                    : String(localized: "Build the latest upstream commit into this profile. Your saves and settings stay."),
-                accent: Palette.accent,
-                accentText: Palette.accentText,
-                onAccent: Palette.onAccent
-            ) {
-                model.startInstall(rebuilding: profile, upstreamCommit: upstream.head.sha)
-            }
-            .frame(maxWidth: 560)
-        } else {
-            HStack(spacing: Space.md) {
-                Image(systemName: "sparkles")
-                    .font(.title2)
-                    .foregroundStyle(Palette.accentText)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("Upstream commits available (\(upstream.head.shortSHA))")
-                        .font(.headline)
-                    Text("Enable test builds in Settings › Updates to try the latest upstream commit.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: Space.lg)
-                Button("What's New") { model.showUpstreamChanges = true }
-            }
-            .padding(Space.lg)
-            .frame(maxWidth: 560)
-            .cardBackground(Radius.banner)
-            .sheet(isPresented: $model.showUpstreamChanges) {
-                WhatsNewSheet(
-                    title: String(localized: "What's New in oracle-recompiled"),
-                    installedVersion: profile.gameVersion,
-                    versions: versions,
-                    repo: BuildRecipe.upstream,
-                    accentText: Palette.accentText
-                )
-            }
+        BranchUpdateBanner(
+            engine: BuildRecipe.upstream.repo,
+            state: upstream,
+            installedVersion: profile.gameVersion,
+            offersTestBuilds: model.offersTestBuilds,
+            repo: BuildRecipe.upstream,
+            disabledReason: disabledReason,
+            accent: Palette.accent,
+            accentText: Palette.accentText,
+            onAccent: Palette.onAccent
+        ) {
+            model.startInstall(rebuilding: profile, upstreamCommit: upstream.head.sha)
         }
+    }
+
+    private var disabledReason: String? {
+        if model.rom(for: profile.game) == nil { return String(localized: "Choose the ROM first") }
+        if model.isPlaying { return String(localized: "Quit the game to update") }
+        return model.install == nil ? nil : String(localized: "Wait for the build to finish")
     }
 }

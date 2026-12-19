@@ -1,6 +1,7 @@
 import AchievementsKitUI
 import AppKit
 import AppTestKit
+import LauncherKit
 import SwiftUI
 import zOracleLauncherPlusKit
 
@@ -88,6 +89,21 @@ enum Snapshot {
                 }
                 model.backupsFor = nil
                 await run.pause(.seconds(0.5))
+            }
+
+            // New upstream commits: the line that points to the setting, then the card with Update when test builds are on.
+            let newCommits = BranchUpdateState(
+                head: .init(sha: "0123456789abcdef", date: Date(timeIntervalSince1970: 1_797_000_000), message: "Sample"),
+                changes: VersionChanges(tag: "0123456", notes: "- Sample change"))
+            for (name, tests) in [("upstream-update", false), ("upstream-update-tests", true)] {
+                await run.shoot(name, settle: .seconds(0.8), show: {
+                    model.sidebar = .ages
+                    model.offersTestBuilds = tests
+                    model.upstreamState = newCommits
+                }, hide: {
+                    model.offersTestBuilds = false
+                    model.upstreamState = nil
+                })
             }
 
             await run.shoot("play-running", settle: .seconds(0.8), show: {
