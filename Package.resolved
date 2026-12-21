@@ -1,5 +1,5 @@
 {
-  "originHash" : "c6c52032b9cd149d39c6edb5eec2da150c7261126d4c25ce3a9ed24926a68d31",
+  "originHash" : "37c79f7094ba2cb2ae1937e45c83757f949c0ca4b185cac3c315c41559d90032",
   "pins" : [
     {
       "identity" : "achievementskit",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/AppShellKit",
       "state" : {
-        "revision" : "4ced20c31b0de6797d5c587539a8001011943186",
-        "version" : "0.4.0"
+        "revision" : "1b4dcd1cb148b47db57a4cf4171b7f2e3d5afe90",
+        "version" : "0.4.1"
       }
     },
     {
