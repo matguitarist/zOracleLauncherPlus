@@ -1,5 +1,5 @@
 {
-  "originHash" : "37c79f7094ba2cb2ae1937e45c83757f949c0ca4b185cac3c315c41559d90032",
+  "originHash" : "d8b1ddcd2a93e61d75b84ec0eaf4ca6bf8e8352dc754ddc4a3c6a88b959e8a55",
   "pins" : [
     {
       "identity" : "achievementskit",
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/DownloadKit",
       "state" : {
-        "revision" : "6252c3a027de01eb07a0c13888a45eb05809159e",
-        "version" : "0.3.0"
+        "revision" : "8e483091ddb445692b4aa346f9a5f59baef2b6bc",
+        "version" : "0.4.0"
       }
     },
     {
@@ -80,6 +80,15 @@
       "state" : {
         "revision" : "f4128898bb08cec6ad2e102c141073a4f17b61c1",
         "version" : "0.7.0"
+      }
+    },
+    {
+      "identity" : "picturekit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/PictureKit",
+      "state" : {
+        "revision" : "8e4b8a781d84e0cf351c1e3d1a4b76677b84dd3a",
+        "version" : "0.4.0"
       }
     },
     {
