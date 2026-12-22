@@ -1,8 +1,15 @@
 # Oracle Launcher Plus
 
+> [English version](README.md)
+
 Un lanceur natif pour Mac Apple Silicon qui compile [`oracle-recompiled`](https://github.com/sp00nznet/oracle-recompiled) — les recompilations statiques de *The Legend of Zelda: Oracle of Ages* et *The Legend of Zelda: Oracle of Seasons* propulsées par [`gb-recompiled`](https://github.com/sp00nznet/gb-recompiled) — directement sur votre Mac à partir de vos propres ROM `.gbc`, puis vous permet d’y jouer avec des profils, sauvegardes, réglages et succès RetroAchievements.
 
-[Télécharger la dernière version](https://github.com/matguitarist/zOracleLauncherPlus/releases/latest/download/zOracleLauncherPlus.dmg) · [English](README.md)
+**[Télécharger Oracle Launcher Plus](https://github.com/matguitarist/zOracleLauncherPlus/releases/latest/download/zOracleLauncherPlus.dmg)** · macOS 26 ou plus récent, Apple Silicon.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/play-dark.webp">
+  <img src="docs/screenshots/play-light.webp" alt="Page Jouer d’Oracle Launcher Plus pour Oracle of Ages et Oracle of Seasons">
+</picture>
 
 ## Ce qu’il fait
 

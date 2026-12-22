@@ -1,8 +1,15 @@
 # Oracle Launcher Plus
 
+> [Version française](README.fr.md)
+
 A native Apple silicon Mac launcher that builds [`oracle-recompiled`](https://github.com/sp00nznet/oracle-recompiled) — the static recompilations of *The Legend of Zelda: Oracle of Ages* and *The Legend of Zelda: Oracle of Seasons* powered by [`gb-recompiled`](https://github.com/sp00nznet/gb-recompiled) — on your own Mac from your own `.gbc` ROMs, then plays them with per-profile saves, settings, and RetroAchievements.
 
-[Download the latest release](https://github.com/matguitarist/zOracleLauncherPlus/releases/latest/download/zOracleLauncherPlus.dmg) · [Français](README.fr.md)
+**[Download Oracle Launcher Plus](https://github.com/matguitarist/zOracleLauncherPlus/releases/latest/download/zOracleLauncherPlus.dmg)** · macOS 26 or later, Apple silicon.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/play-dark.webp">
+  <img src="docs/screenshots/play-light.webp" alt="Oracle Launcher Plus Play page for Oracle of Ages and Oracle of Seasons">
+</picture>
 
 ## What it does
 
@@ -11,6 +18,11 @@ A native Apple silicon Mac launcher that builds [`oracle-recompiled`](https://gi
 - **Profiles & saves**: keep separate profiles per game, back up and restore 32 KiB `.sav` files, and import existing emulator saves.
 - **Per-profile settings**: configure window scale, scaling filter, scanlines, V-Sync, volume, speed, keyboard, and controller bindings (`bindings.cfg`).
 - **Your media & RetroAchievements**: optionally display art and manuals from your own GBC media folder and view your RetroAchievements progress.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/profiles-dark.webp">
+  <img src="docs/screenshots/profiles-light.webp" alt="Oracle Launcher Plus Profiles view">
+</picture>
 
 ## Build from source
 
