@@ -25,6 +25,10 @@ struct zOracleLauncherPlusApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel(container: Store.makeContainer())
 
+    init() {
+        ThemeStore.configure(brand: AccentOption(id: "brand", name: "Oracle Emerald", shades: .init(light: 0x6EE7A8, base: 0x16A34A, deep: 0x15803D)))
+    }
+
     var body: some Scene {
         Window("Oracle Launcher Plus", id: "main") {
             ContentView()
