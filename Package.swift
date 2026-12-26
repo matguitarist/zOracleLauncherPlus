@@ -14,7 +14,7 @@ let package = Package(
         // Runs git, cmake, ninja, gbrecomp, and the games with output read safely.
         .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.5.0"),
         // Save backups, problem report zips, and ROMs read out of a .zip or .7z.
-        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.1"),
         // Build tools (CMake, Ninja) downloaded and verified against SHA-256.
         .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.5.0"),
         // Moving the data folder to another disk without losing a file.
@@ -26,7 +26,7 @@ let package = Package(
         // Controllers, their buttons' names and icons, shared by my apps.
         .package(url: "https://github.com/matguitarist/ControllerKit", from: "0.9.0"),
         // Game art thumbnails decoded off the main thread, preferring HEIC.
-        .package(url: "https://github.com/matguitarist/PictureKit", from: "0.5.0"),
+        .package(url: "https://github.com/matguitarist/PictureKit", from: "0.5.2"),
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
