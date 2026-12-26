@@ -1,5 +1,5 @@
 {
-  "originHash" : "78984a5f05d6340606fe67557912bdb8eaf81383ac135583771b2455579ee551",
+  "originHash" : "0ffed00ad47e04320cfc89bc5c1c91abe747757472ded24f8e4528d76a3199de",
   "pins" : [
     {
       "identity" : "achievementskit",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/AppTestKit",
       "state" : {
-        "revision" : "cf1ec74f35965b3a879d250bb02444ba0f59e5e0",
-        "version" : "0.4.0"
+        "revision" : "c81b1685eaf07d94332d594ab798b8786fe26e85",
+        "version" : "0.4.1"
       }
     },
     {

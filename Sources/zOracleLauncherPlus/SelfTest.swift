@@ -73,6 +73,7 @@ extension SelfTest {
             await checkSaveBackups(model: model)
             await checkProblemReport(model: model)
             await checkDataFolderMove(model: model)
+            await checkSidebar(model: model)
         }
     }
 
